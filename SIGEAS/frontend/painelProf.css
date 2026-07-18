@@ -1,0 +1,214 @@
+/* Estilos para o Painel do Professor */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background-color: #f4f6f9;
+}
+
+.painel-header {
+    background: #5a91e5;
+    color: white;
+    padding: 1rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.painel-header .logout {
+    color: white;
+    text-decoration: none;
+    background: #e74c3c;
+    padding: 0.5rem 1rem;
+    border-radius: 5px;
+    transition: 0.3s;
+}
+
+.painel-header .logout:hover {
+    background: #c0392b;
+}
+
+.painel-main {
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+}
+
+.card {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    width: 100%;
+    max-width: 900px;
+}
+
+.card h2 {
+    margin-bottom: 1rem;
+    color: #333;
+    text-align: center;
+}
+
+.lista-turmas {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.lista-turmas li {
+    background-color: #f1f1f1;
+    padding: 1rem;
+    margin-bottom: 0.5rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    font-weight: bold;
+    color: #444;
+}
+
+.lista-turmas li:hover {
+    background-color: #ddd;
+}
+
+.tabela-alunos {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1rem;
+}
+
+.tabela-alunos th, .tabela-alunos td {
+    padding: 12px 15px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+}
+
+.tabela-alunos th {
+    background-color: #e9e9e9;
+    color: #333;
+    font-weight: bold;
+}
+
+.btn-action {
+    background-color: #5a91e5;
+    color: white;
+    padding: 8px 12px;
+    border-radius: 4px;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.btn-action:hover {
+    background-color: #4378c2;
+}
+
+.turma-detalhes {
+    display: none; /* Inicia escondido */
+}
+/* Estilos para o Modal */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 100;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0,0,0,0.4);
+    
+    justify-content: center;
+    align-items: center;
+}
+
+/* Estilos para a caixa de conteúdo dentro do modal */
+.modal-content {
+    background-color: #fff;
+    padding: 2rem;
+    border: 1px solid #888;
+    border-radius: 10px;
+    width: 90%;
+    max-width: 450px;
+    position: relative;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+
+/* Estilos para o botão de fechar (o 'x') */
+.close-btn {
+    color: #aaa;
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: color 0.3s;
+}
+
+.close-btn:hover,
+.close-btn:focus {
+    color: #333;
+}
+
+/* Estilos para o formulário dentro do modal */
+#form-lancamento {
+    margin-top: 1rem;
+}
+
+.form-group {
+    margin-bottom: 1rem;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: bold;
+    color: #555;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    padding: 0.8rem;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    box-sizing: border-box;
+}
+
+/* Estilo para o botão de salvar */
+#form-lancamento .btn {
+    width: 100%;
+    text-align: center;
+    margin-top: 1rem;
+    background: #5a91e5;
+    color: white;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+#form-lancamento .btn:hover {
+    background-color: #4378c2;
+}
+
+/* Estilo para o botão de ação (já existente, mas para garantir que está no arquivo certo) */
+.btn-action {
+    background-color: #5a91e5;
+    color: white;
+    padding: 8px 12px;
+    border-radius: 4px;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.btn-action:hover {
+    background-color: #4378c2;
+}

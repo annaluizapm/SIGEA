@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel do Administrador</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="admin-body">
+  <header class="admin-header">
+    <h1>Painel do Administrador</h1>
+    <nav>
+      <span id="user-name" style="margin-right: 20px; color: #fff;"></span>
+      <a href="#" onclick="AuthService.logout(); return false;" class="logout">Sair</a>
+    </nav>
+  </header>
+
+  <main class="admin-main">
+    <section class="card">
+      <a href="turmas.html"><h2>Gerenciar Turmas</h2></a>
+    </section>
+
+    <section class="card">
+      <a href="professores.html"><h2>Gerenciar Professores</h2></a>
+    </section>
+
+    <section class="card">
+     <a href="alunos.html"><h2>Gerenciar Alunos</h2></a> 
+    </section>
+  </main>
+
+  <script src="api.js"></script>
+  <script>
+    // Verificar autenticação
+    if (!AuthService.checkAuth()) {
+      // Será redirecionado pelo checkAuth
+    } else {
+      const user = AuthService.getUser();
+      
+      // Verificar se é admin
+      if (user.perfil !== 'admin') {
+        alert('Acesso negado. Apenas administradores podem acessar esta página.');
+        AuthService.logout();
+      }
+      
+      // Exibir nome do usuário
+      document.getElementById('user-name').textContent = `Olá, ${user.nome}`;
+    }
+  </script>
+</body>
+</html>

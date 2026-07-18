@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel do Professor</title>
+    <link rel="stylesheet" href="painelProf.css">
+</head>
+<body class="painel-body">
+    <header class="painel-header">
+        <h1>Painel do Professor</h1>
+        <nav>
+            <a href="login.html" class="logout">Sair</a>
+        </nav>
+    </header>
+    <main class="painel-main">
+        <section class="card">
+            <h2>Minhas Turmas</h2>
+            <ul class="lista-turmas">
+                <li data-turma="5º Ano A">5º Ano A</li>
+                <li data-turma="5º Ano B">5º Ano B</li>
+            </ul>
+        </section>
+
+        <section class="card turma-detalhes" id="detalhes-turma" style="display: none;">
+            <h2 id="nome-turma"></h2>
+            <p><strong>Professor:</strong> <span id="nome-professor"></span></p>
+            <table class="tabela-alunos">
+                <thead>
+                    <tr>
+                        <th>Nome do Aluno</th>
+                        <th>Notas</th>
+                        <th>Presenças/Faltas</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="lista-alunos-turma">
+                    </tbody>
+            </table>
+        </section>
+    </main>
+
+    <div id="modal-lancamento" class="modal">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h2 id="modal-titulo"></h2>
+            <p>Aluno: <span id="modal-aluno-nome"></span></p>
+            <form id="form-lancamento">
+                </form>
+        </div>
+    </div>
+
+    <script>
+        // Dados simulados
+        const dadosTurmas = {
+            "5º Ano A": {
+                professor: "Prof. Ana Souza",
+                alunos: [
+                    { nome: "João Silva", notas: "8.5, 9.0", presencas: "10/0" },
+                    { nome: "Pedro Lima", notas: "7.0, 7.5", presencas: "9/1" },
+                ]
+            },
+            "5º Ano B": {
+                professor: "Prof. Ana Souza",
+                alunos: [
+                    { nome: "Maria Oliveira", notas: "9.5, 9.5", presencas: "10/0" },
+                    { nome: "Carlos Souza", notas: "6.0, 7.0", presencas: "8/2" },
+                ]
+            }
+        };
+
+        const listaTurmas = document.querySelector('.lista-turmas');
+        const detalhesTurma = document.getElementById('detalhes-turma');
+        const nomeTurmaElement = document.getElementById('nome-turma');
+        const nomeProfessorElement = document.getElementById('nome-professor');
+        const listaAlunosTurma = document.getElementById('lista-alunos-turma');
+
+        const modal = document.getElementById('modal-lancamento');
+        const fecharModalBtn = document.querySelector('.close-btn');
+        const modalTitulo = document.getElementById('modal-titulo');
+        const modalAlunoNome = document.getElementById('modal-aluno-nome');
+        const formLancamento = document.getElementById('form-lancamento');
+
+        // Lógica para carregar a lista de alunos ao selecionar uma turma
+        listaTurmas.addEventListener('click', (event) => {
+            const turmaSelecionada = event.target.dataset.turma;
+            if (turmaSelecionada) {
+                const dadosDaTurma = dadosTurmas[turmaSelecionada];
+                if (dadosDaTurma) {
+                    nomeTurmaElement.textContent = turmaSelecionada;
+                    nomeProfessorElement.textContent = dadosDaTurma.professor;
+                    
+                    listaAlunosTurma.innerHTML = '';
+                    dadosDaTurma.alunos.forEach(aluno => {
+                        const linha = document.createElement('tr');
+                        linha.innerHTML = `
+                            <td>${aluno.nome}</td>
+                            <td>${aluno.notas}</td>
+                            <td>${aluno.presencas}</td>
+                            <td>
+                                <button class="btn-action btn-notas" data-aluno="${aluno.nome}">Lançar Notas</button>
+                                <button class="btn-action btn-presencas" data-aluno="${aluno.nome}">Lançar Presenças</button>
+                            </td>
+                        `;
+                        listaAlunosTurma.appendChild(linha);
+                    });
+
+                    detalhesTurma.style.display = 'block';
+                }
+            }
+        });
+
+        // Lógica para abrir o modal ao clicar nos botões de ação
+        listaAlunosTurma.addEventListener('click', (event) => {
+            const target = event.target;
+            const alunoNome = target.dataset.aluno;
+
+            if (target.classList.contains('btn-notas')) {
+                modalTitulo.textContent = 'Lançar Notas';
+                modalAlunoNome.textContent = alunoNome;
+                formLancamento.innerHTML = `
+                    <div class="form-group">
+                        <label for="nota1">Nota 1</label>
+                        <input type="number" id="nota1" min="0" max="10" step="0.1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="nota2">Nota 2</label>
+                        <input type="number" id="nota2" min="0" max="10" step="0.1" required>
+                    </div>
+                    <button type="submit" class="btn">Salvar Notas</button>
+                `;
+                modal.style.display = 'flex';
+
+            } else if (target.classList.contains('btn-presencas')) {
+                modalTitulo.textContent = 'Lançar Presenças';
+                modalAlunoNome.textContent = alunoNome;
+                formLancamento.innerHTML = `
+                    <div class="form-group">
+                        <label for="presenca">Presença</label>
+                        <select id="presenca" required>
+                            <option value="presenca">Presença</option>
+                            <option value="falta">Falta</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn">Salvar Presença</button>
+                `;
+                modal.style.display = 'flex';
+            }
+        });
+
+        // Lógica para fechar o modal
+        fecharModalBtn.addEventListener('click', () => {
+            modal.style.display = 'none';
+        });
+
+        window.addEventListener('click', (event) => {
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        });
+
+        // Lógica de submissão do formulário do modal
+        formLancamento.addEventListener('submit', (event) => {
+            event.preventDefault();
+            const aluno = modalAlunoNome.textContent;
+
+            if (modalTitulo.textContent === 'Lançar Notas') {
+                const nota1 = document.getElementById('nota1').value;
+                const nota2 = document.getElementById('nota2').value;
+                alert(`Notas lançadas para ${aluno}: Nota 1 = ${nota1}, Nota 2 = ${nota2}`);
+            } else if (modalTitulo.textContent === 'Lançar Presenças') {
+                const presenca = document.getElementById('presenca').value;
+                alert(`Presença lançada para ${aluno}: ${presenca}`);
+            }
+
+            modal.style.display = 'none';
+            formLancamento.reset();
+        });
+    </script>
+</body>
+</html>

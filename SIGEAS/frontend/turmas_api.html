@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciar Turmas</title>
+    <link rel="stylesheet" href="turmas.css">
+</head>
+<body class="admin-body">
+    <header class="admin-header">
+        <h1>Gerenciar Turmas</h1>
+        <nav>
+            <span id="user-name" style="margin-right: 20px; color: #fff;"></span>
+            <a href="painel.html" class="btn">Voltar</a>
+            <a href="#" onclick="AuthService.logout(); return false;" class="logout">Sair</a>
+        </nav>
+    </header>
+    <main class="admin-main">
+        <section class="card">
+            <h2>Lista de Turmas</h2>
+            <div id="loading" style="text-align: center; padding: 20px;">Carregando...</div>
+            <table id="tabela-turmas" style="display: none;">
+                <thead>
+                    <tr>
+                        <th>Nome da Turma</th>
+                        <th>Ano Letivo</th>
+                        <th>Período</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                </tbody>
+            </table>
+        </section>
+
+        <section class="card form-card">
+            <h2>Cadastrar Nova Turma</h2>
+            <form id="form-cadastro-turma">
+                <div class="form-group">
+                    <label for="nome-turma">Nome da Turma</label>
+                    <input type="text" id="nome-turma" name="nome-turma" required>
+                </div>
+                <div class="form-group">
+                    <label for="ano-letivo">Ano Letivo</label>
+                    <input type="number" id="ano-letivo" name="ano-letivo" 
+                           value="2025" min="2020" max="2030" required>
+                </div>
+                <div class="form-group">
+                    <label for="periodo">Período</label>
+                    <select id="periodo" name="periodo" required>
+                        <option value="matutino">Matutino</option>
+                        <option value="vespertino">Vespertino</option>
+                        <option value="noturno">Noturno</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn">Cadastrar</button>
+            </form>
+        </section>
+    </main>
+
+    <div id="modal-turmas" class="modal">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h2>Editar Turma</h2>
+            <form id="form-edicao">
+                <input type="hidden" id="edit-id">
+                <div class="form-group">
+                    <label for="edit-nome">Nome da Turma</label>
+                    <input type="text" id="edit-nome" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-ano-letivo">Ano Letivo</label>
+                    <input type="number" id="edit-ano-letivo" min="2020" max="2030" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-periodo">Período</label>
+                    <select id="edit-periodo" required>
+                        <option value="matutino">Matutino</option>
+                        <option value="vespertino">Vespertino</option>
+                        <option value="noturno">Noturno</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn">Salvar Edição</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="api.js"></script>
+    <script>
+        // Verificar autenticação
+        if (!AuthService.checkAuth()) {
+            // Será redirecionado
+        }
+
+        const user = AuthService.getUser();
+        if (user.perfil !== 'admin') {
+            alert('Acesso negado.');
+            window.location.href = 'painel.html';
+        }
+
+        document.getElementById('user-name').textContent = user.nome;
+
+        const tabela = document.getElementById('tabela-turmas');
+        const tbody = tabela.querySelector('tbody');
+        const formCadastro = document.getElementById('form-cadastro-turma');
+        const modal = document.getElementById('modal-turmas');
+        const fecharModalBtn = document.querySelector('.close-btn');
+        const formEdicao = document.getElementById('form-edicao');
+        const loadingDiv = document.getElementById('loading');
+
+        // Carregar turmas
+        async function carregarTurmas() {
+            try {
+                loadingDiv.style.display = 'block';
+                tabela.style.display = 'none';
+                
+                const response = await TurmasAPI.listar();
+                
+                if (response.success) {
+                    tbody.innerHTML = '';
+                    
+                    if (response.data.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="4" style="text-align: center;">Nenhuma turma cadastrada</td></tr>';
+                    } else {
+                        response.data.forEach(turma => {
+                            const tr = document.createElement('tr');
+                            tr.innerHTML = `
+                                <td>${turma.nome}</td>
+                                <td>${turma.ano_letivo}</td>
+                                <td>${turma.periodo.charAt(0).toUpperCase() + turma.periodo.slice(1)}</td>
+                                <td>
+                                    <button class="btn-action btn-edit" data-id="${turma.id}">Editar</button>
+                                    <button class="btn-action btn-delete" data-id="${turma.id}" data-nome="${turma.nome}">Excluir</button>
+                                </td>
+                            `;
+                            tbody.appendChild(tr);
+                        });
+                    }
+                }
+                
+                loadingDiv.style.display = 'none';
+                tabela.style.display = 'table';
+            } catch (error) {
+                loadingDiv.innerHTML = `<span style="color: red;">Erro ao carregar turmas: ${error.message}</span>`;
+            }
+        }
+
+        // Cadastrar nova turma
+        formCadastro.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const nome = document.getElementById('nome-turma').value;
+            const ano_letivo = document.getElementById('ano-letivo').value;
+            const periodo = document.getElementById('periodo').value;
+            
+            try {
+                const response = await TurmasAPI.criar({ nome, ano_letivo, periodo });
+                
+                if (response.success) {
+                    showMessage('Turma cadastrada com sucesso!', 'success');
+                    formCadastro.reset();
+                    document.getElementById('ano-letivo').value = new Date().getFullYear();
+                    carregarTurmas();
+                }
+            } catch (error) {
+                showMessage(error.message, 'error');
+            }
+        });
+
+        // Eventos da tabela (editar e deletar)
+        tbody.addEventListener('click', async (e) => {
+            if (e.target.classList.contains('btn-delete')) {
+                const id = e.target.dataset.id;
+                const nome = e.target.dataset.nome;
+                
+                if (confirm(`Tem certeza que deseja excluir a turma "${nome}"?`)) {
+                    try {
+                        const response = await TurmasAPI.deletar(id);
+                        if (response.success) {
+                            showMessage('Turma excluída com sucesso!', 'success');
+                            carregarTurmas();
+                        }
+                    } catch (error) {
+                        showMessage(error.message, 'error');
+                    }
+                }
+            } else if (e.target.classList.contains('btn-edit')) {
+                const id = e.target.dataset.id;
+                
+                try {
+                    const response = await TurmasAPI.buscar(id);
+                    if (response.success) {
+                        const turma = response.data;
+                        document.getElementById('edit-id').value = turma.id;
+                        document.getElementById('edit-nome').value = turma.nome;
+                        document.getElementById('edit-ano-letivo').value = turma.ano_letivo;
+                        document.getElementById('edit-periodo').value = turma.periodo;
+                        modal.style.display = 'flex';
+                    }
+                } catch (error) {
+                    showMessage(error.message, 'error');
+                }
+            }
+        });
+
+        // Salvar edição
+        formEdicao.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const id = document.getElementById('edit-id').value;
+            const nome = document.getElementById('edit-nome').value;
+            const ano_letivo = document.getElementById('edit-ano-letivo').value;
+            const periodo = document.getElementById('edit-periodo').value;
+            
+            try {
+                const response = await TurmasAPI.atualizar(id, { nome, ano_letivo, periodo });
+                if (response.success) {
+                    showMessage('Turma atualizada com sucesso!', 'success');
+                    modal.style.display = 'none';
+                    carregarTurmas();
+                }
+            } catch (error) {
+                showMessage(error.message, 'error');
+            }
+        });
+
+        // Fechar modal
+        fecharModalBtn.addEventListener('click', () => {
+            modal.style.display = 'none';
+        });
+
+        window.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                modal.style.display = 'none';
+            }
+        });
+
+        // Carregar turmas ao iniciar
+        carregarTurmas();
+    </script>
+</body>
+</html>

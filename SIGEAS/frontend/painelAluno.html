@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel do Aluno</title>
+    <link rel="stylesheet" href="painelAluno.css">
+</head>
+<body class="painel-body">
+    <header class="painel-header">
+        <h1>Painel do Aluno</h1>
+        <nav>
+            <a href="login.html" class="logout">Sair</a>
+        </nav>
+    </header>
+    <main class="painel-main">
+        <section class="card">
+            <h2>Meus Dados</h2>
+            <div class="aluno-info">
+                <p><strong>Nome:</strong> <span id="aluno-nome">João Silva</span></p>
+                <p><strong>Matrícula:</strong> <span id="aluno-matricula">202301</span></p>
+                <p><strong>Turma:</strong> <span id="aluno-turma">5º Ano A</span></p>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>Histórico e Desempenho</h2>
+            <div class="aluno-desempenho">
+                <p><strong>Total de Presenças:</strong> <span id="total-presencas">10</span></p>
+                <p><strong>Total de Faltas:</strong> <span id="total-faltas">0</span></p>
+            </div>
+            <table class="tabela-notas">
+                <thead>
+                    <tr>
+                        <th>Nota 1</th>
+                        <th>Nota 2</th>
+                        <th>Média Final</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td id="nota1">8.5</td>
+                        <td id="nota2">9.0</td>
+                        <td id="media-final">8.75</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+    </main>
+</body>
+</html>

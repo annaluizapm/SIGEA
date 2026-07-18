@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciar Professores</title>
+    <link rel="stylesheet" href="professores.css">
+</head>
+<body class="admin-body">
+    <header class="admin-header">
+        <h1>Gerenciar Professores</h1>
+        <nav>
+            <a href="painel.html" class="btn">Voltar</a>
+            <a href="login.html" class="logout">Sair</a>
+        </nav>
+    </header>
+    <main class="admin-main">
+        <section class="card">
+            <h2>Lista de Professores</h2>
+            <table id="tabela-professores">
+                <thead>
+                    <tr>
+                        <th>Nome do Professor</th>
+                        <th>Especialidade</th>
+                        <th>Turmas associadas</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr data-id="1" data-nome="Prof. Marcos Oliveira" data-especialidade="Matemática" data-turmas="1AM, 2AM">
+                        <td>Prof. Marcos Oliveira</td>
+                        <td>Matemática</td>
+                        <td>1AM, 2AM</td>
+                        <td>
+                            <button class="btn-action btn-edit">Editar</button>
+                            <button class="btn-action btn-delete">Excluir</button>
+                        </td>
+                    </tr>
+                    <tr data-id="2" data-nome="Profa. Juliana Costa" data-especialidade="Língua Portuguesa" data-turmas="3AM, 3BM">
+                        <td>Profa. Juliana Costa</td>
+                        <td>Língua Portuguesa</td>
+                        <td>3AM, 3BM</td>
+                        <td>
+                            <button class="btn-action btn-edit">Editar</button>
+                            <button class="btn-action btn-delete">Excluir</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section class="card form-card">
+            <h2>Cadastrar Novo Professor</h2>
+            <form id="form-cadastro-professor">
+                <div class="form-group">
+                    <label for="nome-professor">Nome do Professor</label>
+                    <input type="text" id="nome-professor" name="nome-professor" required>
+                </div>
+                <div class="form-group">
+                    <label for="especialidade-professor">Especialidade</label>
+                    <input type="text" id="especialidade-professor" name="especialidade-professor" required>
+                </div>
+                <div class="form-group">
+                    <label for="turmas-professor">Turmas associadas</label>
+                    <input type="text" id="turmas-professor" name="turmas-professor" placeholder="Ex: 1AM, 2BM">
+                </div>
+                <button type="submit" class="btn">Cadastrar</button>
+            </form>
+        </section>
+    </main>
+
+    <div id="modal-professores" class="modal">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h2>Editar Professor</h2>
+            <form id="form-edicao">
+                <input type="hidden" id="edit-id">
+                <div class="form-group">
+                    <label for="edit-nome">Nome</label>
+                    <input type="text" id="edit-nome" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-especialidade">Especialidade</label>
+                    <input type="text" id="edit-especialidade" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-turmas">Turmas</label>
+                    <input type="text" id="edit-turmas" required>
+                </div>
+                <button type="submit" class="btn">Salvar Edição</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const tabela = document.getElementById('tabela-professores');
+        const formCadastro = document.getElementById('form-cadastro-professor');
+        const modal = document.getElementById('modal-professores');
+        const fecharModalBtn = document.querySelector('.close-btn');
+        const formEdicao = document.getElementById('form-edicao');
+        
+        tabela.addEventListener('click', (event) => {
+            const target = event.target;
+            if (target.classList.contains('btn-delete')) {
+                const linha = target.closest('tr');
+                const nomeProfessor = linha.dataset.nome;
+                if (confirm(`Tem certeza que deseja excluir o(a) professor(a) "${nomeProfessor}"?`)) {
+                    linha.remove();
+                }
+            } else if (target.classList.contains('btn-edit')) {
+                const linha = target.closest('tr');
+                document.getElementById('edit-id').value = linha.dataset.id;
+                document.getElementById('edit-nome').value = linha.dataset.nome;
+                document.getElementById('edit-especialidade').value = linha.dataset.especialidade;
+                document.getElementById('edit-turmas').value = linha.dataset.turmas;
+                modal.style.display = 'flex';
+            }
+        });
+
+        fecharModalBtn.addEventListener('click', () => {
+            modal.style.display = 'none';
+        });
+
+        window.addEventListener('click', (event) => {
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        });
+
+        formEdicao.addEventListener('submit', (event) => {
+            event.preventDefault();
+            const id = document.getElementById('edit-id').value;
+            const linhaAtualizada = document.querySelector(`tr[data-id="${id}"]`);
+            linhaAtualizada.querySelector('td:nth-child(1)').textContent = document.getElementById('edit-nome').value;
+            linhaAtualizada.querySelector('td:nth-child(2)').textContent = document.getElementById('edit-especialidade').value;
+            linhaAtualizada.querySelector('td:nth-child(3)').textContent = document.getElementById('edit-turmas').value;
+            modal.style.display = 'none';
+        });
+
+        formCadastro.addEventListener('submit', (event) => {
+            event.preventDefault();
+            const nome = document.getElementById('nome-professor').value;
+            const especialidade = document.getElementById('especialidade-professor').value;
+            const turmas = document.getElementById('turmas-professor').value || 'Nenhuma';
+            const novaLinha = document.createElement('tr');
+            novaLinha.setAttribute('data-id', new Date().getTime());
+            novaLinha.setAttribute('data-nome', nome);
+            novaLinha.setAttribute('data-especialidade', especialidade);
+            novaLinha.setAttribute('data-turmas', turmas);
+            novaLinha.innerHTML = `
+                <td>${nome}</td>
+                <td>${especialidade}</td>
+                <td>${turmas}</td>
+                <td>
+                    <button class="btn-action btn-edit">Editar</button>
+                    <button class="btn-action btn-delete">Excluir</button>
+                </td>
+            `;
+            tabela.querySelector('tbody').appendChild(novaLinha);
+            formCadastro.reset();
+        });
+    </script>
+</body>
+</html>

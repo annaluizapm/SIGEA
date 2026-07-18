@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciar Turmas</title>
+    <link rel="stylesheet" href="turmas.css">
+</head>
+<body class="admin-body">
+    <header class="admin-header">
+        <h1>Gerenciar Turmas</h1>
+        <nav>
+            <a href="painel.html" class="btn">Voltar</a>
+            <a href="login.html" class="logout">Sair</a>
+        </nav>
+    </header>
+    <main class="admin-main">
+        <section class="card">
+            <h2>Lista de Turmas</h2>
+            <table id="tabela-turmas">
+                <thead>
+                    <tr>
+                        <th>Nome da Turma</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr data-id="1" data-nome="5º Ano A">
+                        <td>5º Ano A</td>
+                        <td>
+                            <button class="btn-action btn-edit">Editar</button>
+                            <button class="btn-action btn-delete">Excluir</button>
+                        </td>
+                    </tr>
+                    <tr data-id="2" data-nome="5º Ano B">
+                        <td>5º Ano B</td>
+                        <td>
+                            <button class="btn-action btn-edit">Editar</button>
+                            <button class="btn-action btn-delete">Excluir</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section class="card form-card">
+            <h2>Cadastrar Nova Turma</h2>
+            <form id="form-cadastro-turma">
+                <div class="form-group">
+                    <label for="nome-turma">Nome da Turma</label>
+                    <input type="text" id="nome-turma" name="nome-turma" required>
+                </div>
+                <button type="submit" class="btn">Cadastrar</button>
+            </form>
+        </section>
+    </main>
+
+    <div id="modal-turmas" class="modal">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h2>Editar Turma</h2>
+            <form id="form-edicao">
+                <input type="hidden" id="edit-id">
+                <div class="form-group">
+                    <label for="edit-nome">Nome da Turma</label>
+                    <input type="text" id="edit-nome" required>
+                </div>
+                <button type="submit" class="btn">Salvar Edição</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const tabela = document.getElementById('tabela-turmas');
+        const formCadastro = document.getElementById('form-cadastro-turma');
+        const modal = document.getElementById('modal-turmas');
+        const fecharModalBtn = document.querySelector('.close-btn');
+        const formEdicao = document.getElementById('form-edicao');
+
+        formCadastro.addEventListener('submit', (event) => {
+            event.preventDefault();
+            const nomeTurma = document.getElementById('nome-turma').value;
+            const novaLinha = document.createElement('tr');
+            const novoId = new Date().getTime();
+            novaLinha.setAttribute('data-id', novoId);
+            novaLinha.setAttribute('data-nome', nomeTurma);
+            novaLinha.innerHTML = `
+                <td>${nomeTurma}</td>
+                <td>
+                    <button class="btn-action btn-edit">Editar</button>
+                    <button class="btn-action btn-delete">Excluir</button>
+                </td>
+            `;
+            document.querySelector('#tabela-turmas tbody').appendChild(novaLinha);
+            formCadastro.reset();
+        });
+
+        tabela.addEventListener('click', (event) => {
+            const target = event.target;
+            if (target.classList.contains('btn-delete')) {
+                const linha = target.closest('tr');
+                const nomeTurma = linha.dataset.nome;
+                if (confirm(`Tem certeza que deseja excluir a turma "${nomeTurma}"?`)) {
+                    linha.remove();
+                }
+            } else if (target.classList.contains('btn-edit')) {
+                const linha = target.closest('tr');
+                document.getElementById('edit-id').value = linha.dataset.id;
+                document.getElementById('edit-nome').value = linha.dataset.nome;
+                modal.style.display = 'flex';
+            }
+        });
+
+        fecharModalBtn.addEventListener('click', () => {
+            modal.style.display = 'none';
+        });
+
+        window.addEventListener('click', (event) => {
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        });
+
+        formEdicao.addEventListener('submit', (event) => {
+            event.preventDefault();
+            const id = document.getElementById('edit-id').value;
+            const novoNome = document.getElementById('edit-nome').value;
+            const linhaAtualizada = document.querySelector(`tr[data-id="${id}"]`);
+            linhaAtualizada.querySelector('td:nth-child(1)').textContent = novoNome;
+            linhaAtualizada.dataset.nome = novoNome;
+            modal.style.display = 'none';
+        });
+    </script>
+</body>
+</html>

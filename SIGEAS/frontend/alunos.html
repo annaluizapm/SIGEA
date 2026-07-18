@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciar Alunos</title>
+    <link rel="stylesheet" href="alunos.css">
+</head>
+<body class="admin-body">
+    <header class="admin-header">
+        <h1>Gerenciar Alunos</h1>
+        <nav>
+            <a href="painel.html" class="btn">Voltar</a>
+            <a href="login.html" class="logout">Sair</a>
+        </nav>
+    </header>
+    <main class="admin-main">
+        <section class="card">
+            <h2>Lista de Alunos</h2>
+            <table id="tabela-alunos">
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>Matrícula</th>
+                        <th>Turma</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr data-id="101" data-nome="João Silva" data-matricula="202301" data-turma="5º Ano A">
+                        <td>João Silva</td>
+                        <td>202301</td>
+                        <td>5º Ano A</td>
+                        <td>
+                            <button class="btn-action btn-edit">Editar</button>
+                            <button class="btn-action btn-delete">Excluir</button>
+                        </td>
+                    </tr>
+                    <tr data-id="102" data-nome="Maria Oliveira" data-matricula="202302" data-turma="5º Ano B">
+                        <td>Maria Oliveira</td>
+                        <td>202302</td>
+                        <td>5º Ano B</td>
+                        <td>
+                            <button class="btn-action btn-edit">Editar</button>
+                            <button class="btn-action btn-delete">Excluir</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section class="card form-card">
+            <h2>Cadastrar Novo Aluno</h2>
+            <form id="form-cadastro-aluno">
+                <div class="form-group">
+                    <label for="nome-aluno">Nome Completo</label>
+                    <input type="text" id="nome-aluno" name="nome-aluno" required>
+                </div>
+                <div class="form-group">
+                    <label for="matricula-aluno">Matrícula</label>
+                    <input type="text" id="matricula-aluno" name="matricula-aluno" required>
+                </div>
+                <div class="form-group">
+                    <label for="turma-aluno">Matricular na Turma</label>
+                    <select id="turma-aluno" name="turma-aluno" required>
+                        <option value="">Selecione uma turma</option>
+                        <option value="5º Ano A">5º Ano A</option>
+                        <option value="5º Ano B">5º Ano B</option>
+                        <option value="6º Ano A">6º Ano A</option>
+                        <option value="6º Ano B">6º Ano B</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn">Cadastrar</button>
+            </form>
+        </section>
+    </main>
+
+    <div id="modal-alunos" class="modal">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h2>Editar Aluno</h2>
+            <form id="form-edicao">
+                <input type="hidden" id="edit-id">
+                <div class="form-group">
+                    <label for="edit-nome">Nome</label>
+                    <input type="text" id="edit-nome" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-matricula">Matrícula</label>
+                    <input type="text" id="edit-matricula" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-turma">Turma</label>
+                    <input type="text" id="edit-turma" required>
+                </div>
+                <button type="submit" class="btn">Salvar Edição</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const tabela = document.getElementById('tabela-alunos');
+        const modal = document.getElementById('modal-alunos');
+        const fecharModalBtn = document.querySelector('.close-btn');
+        const formEdicao = document.getElementById('form-edicao');
+        const formCadastro = document.getElementById('form-cadastro-aluno');
+        
+        tabela.addEventListener('click', (event) => {
+            const target = event.target;
+            if (target.classList.contains('btn-delete')) {
+                const linha = target.closest('tr');
+                const nomeAluno = linha.dataset.nome;
+                if (confirm(`Tem certeza que deseja excluir o(a) aluno(a) ${nomeAluno}?`)) {
+                    linha.remove();
+                }
+            } else if (target.classList.contains('btn-edit')) {
+                const linha = target.closest('tr');
+                document.getElementById('edit-id').value = linha.dataset.id;
+                document.getElementById('edit-nome').value = linha.dataset.nome;
+                document.getElementById('edit-matricula').value = linha.dataset.matricula;
+                document.getElementById('edit-turma').value = linha.dataset.turma;
+                modal.style.display = 'flex';
+            }
+        });
+
+        fecharModalBtn.addEventListener('click', () => {
+            modal.style.display = 'none';
+        });
+
+        window.addEventListener('click', (event) => {
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        });
+
+        formEdicao.addEventListener('submit', (event) => {
+            event.preventDefault();
+            const id = document.getElementById('edit-id').value;
+            const linhaAtualizada = document.querySelector(`tr[data-id="${id}"]`);
+            linhaAtualizada.querySelector('td:nth-child(1)').textContent = document.getElementById('edit-nome').value;
+            linhaAtualizada.querySelector('td:nth-child(2)').textContent = document.getElementById('edit-matricula').value;
+            linhaAtualizada.querySelector('td:nth-child(3)').textContent = document.getElementById('edit-turma').value;
+            modal.style.display = 'none';
+        });
+
+        formCadastro.addEventListener('submit', (event) => {
+            event.preventDefault();
+            const nome = document.getElementById('nome-aluno').value;
+            const matricula = document.getElementById('matricula-aluno').value;
+            const turma = document.getElementById('turma-aluno').value;
+            const novaLinha = document.createElement('tr');
+            novaLinha.setAttribute('data-id', new Date().getTime());
+            novaLinha.setAttribute('data-nome', nome);
+            novaLinha.setAttribute('data-matricula', matricula);
+            novaLinha.setAttribute('data-turma', turma);
+            novaLinha.innerHTML = `
+                <td>${nome}</td>
+                <td>${matricula}</td>
+                <td>${turma}</td>
+                <td>
+                    <button class="btn-action btn-edit">Editar</button>
+                    <button class="btn-action btn-delete">Excluir</button>
+                </td>
+            `;
+            tabela.querySelector('tbody').appendChild(novaLinha);
+            formCadastro.reset();
+        });
+    </script>
+</body>
+</html>
